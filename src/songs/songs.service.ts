@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class SongsService {
@@ -8,6 +8,18 @@ export class SongsService {
         return song;
     }
     findAllSongs() {
+        if (this.songs.length === 0) {
+            throw new HttpException(
+                {
+                    status: HttpStatus.NOT_FOUND,
+                    message: 'Song list is empty',
+                    timestamp: new Date().toISOString(),
+                    path: '/songs',
+                },
+                HttpStatus.NOT_FOUND,
+            );
+        }
+
         return this.songs;
     }
 }

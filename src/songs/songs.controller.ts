@@ -1,11 +1,12 @@
-import { Body, Controller , Delete, Get, Post, Put} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
 import { SongsService } from './songs.service';
 import { CreateSongDto } from './dto/create-song/create-song.dto';
+import { CustomParseIntPipe } from 'src/Common/pipes/custom-parse-int.pipe';
 
 
 @Controller('songs')
 export class SongsController {
-    constructor(private readonly songsService: SongsService) {}
+    constructor(private readonly songsService: SongsService) { }
     @Post()
     createSong(@Body() createSongDto: CreateSongDto) {
         //create a new song in the db
@@ -13,13 +14,25 @@ export class SongsController {
     }
     @Get()
     findAllSongs() {
-        //fetch all the songs in the db 
-        this.songsService.findAllSongs();
-        return "This will return all songs";
+        try {
+            return this.songsService.findAllSongs();
+        } catch (error) {
+            throw new HttpException(
+                {
+                    message: 'Failed to fetch songs',
+                    error: error.message,
+                },
+                error.status || HttpStatus.INTERNAL_SERVER_ERROR,
+            );
+        }
     }
+
     @Get(':id')
-    findOneSong() {
-        return "This will return one song";
+    findOneSong(@Param('id', CustomParseIntPipe) id: number) {
+        return {
+            message: `Song fetched successfully`,
+            id: id,
+        };
     }
     @Put(':id')
     updateSong() {
