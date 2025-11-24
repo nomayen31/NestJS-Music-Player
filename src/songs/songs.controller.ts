@@ -1,14 +1,20 @@
-import { Controller , Delete, Get, Post, Put} from '@nestjs/common';
+import { Body, Controller , Delete, Get, Post, Put} from '@nestjs/common';
+import { SongsService } from './songs.service';
+import { CreateSongDto } from './dto/create-song/create-song.dto';
 
 
 @Controller('songs')
 export class SongsController {
+    constructor(private readonly songsService: SongsService) {}
     @Post()
-    createSong() {
-        return "This will create a song";
+    createSong(@Body() createSongDto: CreateSongDto) {
+        //create a new song in the db
+        return this.songsService.create(createSongDto);
     }
     @Get()
-    fildAllSongs() {
+    findAllSongs() {
+        //fetch all the songs in the db 
+        this.songsService.findAllSongs();
         return "This will return all songs";
     }
     @Get(':id')
